@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger — Personal Expense Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER / BALANCE READOUT -->
+  <header class="header">
+    <div class="brand">
+      <span class="brand-mark">$</span>
+      <div>
+        <h1>Ledger</h1>
+        <p class="tagline">Track what comes in. Track what goes out.</p>
+      </div>
+    </div>
+    <div class="readout" id="balanceReadout">
+      <span class="readout-label">CURRENT BALANCE</span>
+      <span class="readout-value" id="balanceValue">$0.00</span>
+    </div>
+  </header>
+
+  <!-- SUMMARY STRIP (receipt style) -->
+  <section class="receipt-strip" aria-label="Financial summary">
+    <div class="receipt-seg">
+      <span class="seg-label">Income</span>
+      <span class="seg-value income" id="totalIncome">$0.00</span>
+      <span class="seg-sub" id="incomeCount">0 entries</span>
+    </div>
+    <div class="receipt-tear" aria-hidden="true"></div>
+    <div class="receipt-seg">
+      <span class="seg-label">Expenses</span>
+      <span class="seg-value expense" id="totalExpense">$0.00</span>
+      <span class="seg-sub" id="expenseCount">0 entries</span>
+    </div>
+    <div class="receipt-tear" aria-hidden="true"></div>
+    <div class="receipt-seg">
+      <span class="seg-label">Savings rate</span>
+      <span class="seg-value" id="savingsRate">—</span>
+      <span class="seg-sub">of income kept</span>
+    </div>
+  </section>
+
+  <!-- MAIN GRID -->
+  <main class="main-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-left">
+
+      <section class="panel" aria-labelledby="formTitle">
+        <div class="panel-head">
+          <h2 id="formTitle">New entry</h2>
+          <button type="button" class="link-btn" id="cancelEditBtn" hidden>Cancel edit</button>
+        </div>
+
+        <form id="txForm" novalidate>
+          <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+            <button type="button" class="type-btn active" data-type="expense" id="typeExpenseBtn" role="radio" aria-checked="true">Expense</button>
+            <button type="button" class="type-btn" data-type="income" id="typeIncomeBtn" role="radio" aria-checked="false">Income</button>
+          </div>
+
+          <div class="field">
+            <label for="amountInput">Amount</label>
+            <div class="amount-wrap">
+              <span class="currency-prefix">$</span>
+              <input type="number" id="amountInput" min="0.01" step="0.01" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="descInput">Description</label>
+            <input type="text" id="descInput" placeholder="e.g. Groceries at Trader Joe's" required maxlength="60">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="categorySelect">Category</label>
+              <select id="categorySelect" required></select>
+            </div>
+            <div class="field">
+              <label for="dateInput">Date</label>
+              <input type="date" id="dateInput" required>
+            </div>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <button type="submit" class="submit-btn" id="submitBtn">Add entry</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="insightsTitle">
+        <div class="panel-head">
+          <h2 id="insightsTitle">Where it goes</h2>
+        </div>
+        <p class="insights-empty" id="insightsEmpty">Add an expense to see your category breakdown.</p>
+        <ul class="bar-list" id="categoryBars"></ul>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-right">
+      <section class="panel panel-history" aria-labelledby="historyTitle">
+        <div class="panel-head">
+          <h2 id="historyTitle">Transaction history</h2>
+        </div>
+
+        <div class="filters">
+          <div class="segmented" role="tablist" aria-label="Filter by type">
+            <button type="button" class="seg-btn active" data-filter-type="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="seg-btn" data-filter-type="income" role="tab" aria-selected="false">Income</button>
+            <button type="button" class="seg-btn" data-filter-type="expense" role="tab" aria-selected="false">Expense</button>
+          </div>
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+
+        <p class="tape-empty" id="historyEmpty">No transactions yet. Add your first entry to start the tape.</p>
+
+        <ul class="tape" id="txList"></ul>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Stored locally in your browser — nothing leaves this device.</p>
+  </footer>
+</div>
+
+<template id="txRowTemplate">
+  <li class="tape-row" data-id="">
+    <div class="tape-main">
+      <span class="tape-date"></span>
+      <span class="tape-dots" aria-hidden="true"></span>
+      <div class="tape-desc-wrap">
+        <span class="tape-desc"></span>
+        <span class="tape-category"></span>
+      </div>
+      <span class="tape-amount"></span>
+      <div class="tape-actions">
+        <button type="button" class="icon-btn edit-btn" title="Edit" aria-label="Edit entry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button type="button" class="icon-btn delete-btn" title="Delete" aria-label="Delete entry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tape-confirm" hidden>
+      <span>Delete this entry?</span>
+      <button type="button" class="confirm-yes">Yes, delete</button>
+      <button type="button" class="confirm-no">Cancel</button>
+    </div>
+  </li>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
